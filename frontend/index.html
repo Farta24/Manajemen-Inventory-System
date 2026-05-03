@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Inventory App</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div
+        class="header"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        "
+      >
+        <div>
+          <h1>📦 Manajemen Inventory System</h1>
+        </div>
+        <div id="userInfo" class="user-info"></div>
+      </div>
+      <!-- Dashboard Statistik -->
+      <div class="dashboard">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <h3>Total Produk</h3>
+            <p id="totalProducts">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <h3>Total Stok</h3>
+            <p id="totalStock">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <h3>Stok Menipis</h3>
+            <p id="lowStockCount">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-info">
+            <h3>Stok Terbanyak</h3>
+            <p id="highestStock">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Tambah Barang -->
+      <div class="card">
+        <h2>Tambah Barang</h2>
+
+        <div class="form-group">
+          <input
+            type="text"
+            id="name"
+            placeholder="Nama Barang (contoh: MEJA LACK)"
+          />
+          <input
+            type="text"
+            id="code"
+            placeholder="Kode Barang (contoh: 123.456.78)"
+          />
+          <button onclick="addProduct()" class="btn-primary">
+            ➕ Tambah Barang
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Barang dalam bentuk Tabel -->
+      <div class="card">
+        <h2>Daftar Barang</h2>
+        <div class="search-container">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="🔍 Cari barang berdasarkan nama atau kode SKU..."
+            autocomplete="off"
+          />
+          <button onclick="clearSearch()" class="btn-clear">✖ Bersihkan</button>
+          <div class="search-info" id="searchInfo"></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productList">
+              <tr>
+                <td colspan="5" style="text-align: center">Memuat data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Modal Edit Barang -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>✏️ Edit Barang</h3>
+          <button class="close-modal" onclick="closeEditModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nama Barang</label>
+            <input type="text" id="editName" placeholder="Nama barang" />
+          </div>
+          <div class="form-group">
+            <label>Kode SKU</label>
+            <input type="text" id="editCode" placeholder="Kode SKU" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel-modal" onclick="closeEditModal()">
+            Batal
+          </button>
+          <button class="btn-save" onclick="saveEdit()">
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
