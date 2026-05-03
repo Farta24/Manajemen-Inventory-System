@@ -132,6 +132,266 @@ function updateDashboard(products) {
   }
 }
 
+// ========== GRAFIK DASHBOARD ==========
+
+let topStockChart = null;
+let distributionChart = null;
+
+// Fungsi untuk update grafik
+function updateCharts(products) {
+  // 1. Bar Chart: Top 5 produk dengan stok terbanyak
+  const sortedByStock = [...products].sort(
+    (a, b) => (b.stock || 0) - (a.stock || 0),
+  );
+  const top5 = sortedByStock.slice(0, 5);
+
+  const chartLabels = top5.map((p) =>
+    p.name.length > 20 ? p.name.substring(0, 20) + "..." : p.name,
+  );
+  const chartData = top5.map((p) => p.stock || 0);
+
+  // Hancurkan chart lama jika ada
+  if (topStockChart) {
+    topStockChart.destroy();
+  }
+
+  const ctx1 = document.getElementById("topStockChart").getContext("2d");
+  topStockChart = new Chart(ctx1, {
+    type: "bar",
+    data: {
+      labels: chartLabels,
+      datasets: [
+        {
+          label: "Jumlah Stok",
+          data: chartData,
+          backgroundColor: "#0058ab",
+          borderRadius: 8,
+          borderColor: "#003d7a",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: "top" },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pcs` } },
+      },
+    },
+  });
+
+  // 2. Pie Chart: Distribusi stok (semua produk)
+  const allLabels = products.map((p) =>
+    p.name.length > 15 ? p.name.substring(0, 15) + "..." : p.name,
+  );
+  const allData = products.map((p) => p.stock || 0);
+
+  if (distributionChart) {
+    distributionChart.destroy();
+  }
+
+  const ctx2 = document.getElementById("distributionChart").getContext("2d");
+  distributionChart = new Chart(ctx2, {
+    type: "pie",
+    data: {
+      labels: allLabels,
+      datasets: [
+        {
+          data: allData,
+          backgroundColor: [
+            "#0058ab",
+            "#28a745",
+            "#ffc107",
+            "#dc3545",
+            "#17a2b8",
+            "#6f42c1",
+            "#fd7e14",
+            "#20c997",
+            "#e83e8c",
+            "#007bff",
+          ],
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: "right", labels: { font: { size: 11 } } },
+        tooltip: {
+          callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} pcs` },
+        },
+      },
+    },
+  });
+}
+
+// ========== GRAFIK PENJUALAN ==========
+
+let topSalesChart = null;
+let salesTimelineChart = null;
+let currentPeriod = "week";
+
+// Fungsi untuk mengambil data penjualan dari backend
+async function getSalesData(period = "week") {
+  try {
+    const response = await authFetch(`${API_URL}/transactions`);
+    const transactions = await response.json();
+
+    // Filter hanya transaksi OUT (penjualan)
+    const salesData = transactions.filter((t) => t.type === "OUT");
+
+    if (salesData.length === 0) {
+      return { topProducts: [], timelineData: [], labels: [] };
+    }
+
+    // 1. TOP 5 PRODUK PALING LARIS
+    const productSales = {};
+    salesData.forEach((sale) => {
+      const productName = sale.product_name || `Produk ID ${sale.product_id}`;
+      if (!productSales[productName]) {
+        productSales[productName] = 0;
+      }
+      productSales[productName] += sale.qty;
+    });
+
+    const sortedProducts = Object.entries(productSales)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+
+    const topProducts = sortedProducts.map(([name, qty]) => ({ name, qty }));
+
+    // 2. DATA TIMELINE berdasarkan periode
+    const now = new Date();
+    let filteredSales = [...salesData];
+    let labels = [];
+
+    if (period === "week") {
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      filteredSales = salesData.filter(
+        (s) => new Date(s.created_at) >= weekAgo,
+      );
+      labels = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+    } else if (period === "month") {
+      const monthAgo = new Date();
+      monthAgo.setDate(monthAgo.getDate() - 30);
+      filteredSales = salesData.filter(
+        (s) => new Date(s.created_at) >= monthAgo,
+      );
+      labels = ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"];
+    } else {
+      labels = ["Total Penjualan"];
+    }
+
+    let timelineData = [];
+    if (period === "week") {
+      for (let i = 0; i < 7; i++) timelineData.push(0);
+      filteredSales.forEach((sale) => {
+        const saleDate = new Date(sale.created_at);
+        const dayIndex = saleDate.getDay();
+        if (dayIndex >= 0 && dayIndex < 7) timelineData[dayIndex] += sale.qty;
+      });
+    } else if (period === "month") {
+      for (let i = 0; i < 4; i++) timelineData.push(0);
+      filteredSales.forEach((sale) => {
+        const saleDate = new Date(sale.created_at);
+        const weekIndex = Math.floor((saleDate.getDate() - 1) / 7);
+        if (weekIndex >= 0 && weekIndex < 4)
+          timelineData[weekIndex] += sale.qty;
+      });
+    } else {
+      const total = filteredSales.reduce((sum, sale) => sum + sale.qty, 0);
+      timelineData = [total];
+    }
+
+    return { topProducts, timelineData, labels };
+  } catch (error) {
+    console.error("Error loading sales data:", error);
+    return { topProducts: [], timelineData: [], labels: [] };
+  }
+}
+
+// Fungsi untuk update grafik penjualan
+async function updateSalesChart(period = "week") {
+  currentPeriod = period;
+
+  const { topProducts, timelineData, labels } = await getSalesData(period);
+
+  // 1. Bar Chart - Top 5 Produk Paling Laris
+  if (topSalesChart) {
+    topSalesChart.destroy();
+  }
+
+  const ctx1 = document.getElementById("topSalesChart");
+  if (ctx1) {
+    topSalesChart = new Chart(ctx1.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: topProducts.map((p) =>
+          p.name.length > 20 ? p.name.substring(0, 20) + "..." : p.name,
+        ),
+        datasets: [
+          {
+            label: "Jumlah Terjual",
+            data: topProducts.map((p) => p.qty),
+            backgroundColor: "#28a745",
+            borderRadius: 8,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { position: "top" },
+          tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pcs` } },
+        },
+      },
+    });
+  }
+
+  // 2. Line Chart - Timeline Penjualan
+  if (salesTimelineChart) {
+    salesTimelineChart.destroy();
+  }
+
+  const ctx2 = document.getElementById("salesTimelineChart");
+  if (ctx2) {
+    salesTimelineChart = new Chart(ctx2.getContext("2d"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: period === "all" ? "Total Penjualan" : "Jumlah Terjual",
+            data: timelineData,
+            borderColor: "#ffc107",
+            backgroundColor: "rgba(255, 193, 7, 0.1)",
+            fill: true,
+            tension: 0.3,
+            pointBackgroundColor: "#0058ab",
+            pointBorderColor: "#0058ab",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { position: "top" },
+          tooltip: { callbacks: { label: (ctx) => `${ctx.raw} pcs` } },
+        },
+      },
+    });
+  }
+}
+
+// Fungsi untuk load grafik penjualan (dipanggil dari tombol)
+async function loadSalesChart(period) {
+  await updateSalesChart(period);
+}
+
 // ========== CRUD PRODUK ==========
 async function loadProducts() {
   try {
@@ -140,6 +400,8 @@ async function loadProducts() {
 
     allProducts = products;
     updateDashboard(products);
+    updateCharts(products);
+    updateSalesChart("week");
 
     const productList = document.getElementById("productList");
     if (products.length === 0) {

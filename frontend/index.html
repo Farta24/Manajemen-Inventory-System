@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Manajemen Inventory App</title>
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Chart.js untuk grafik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   </head>
   <body>
     <div class="container">
@@ -54,6 +57,47 @@
         </div>
       </div>
 
+      <!-- Grafik Penjualan -->
+      <div class="card">
+        <h2>📈 Grafik Penjualan (Stok Keluar)</h2>
+        <div class="charts-container">
+          <div class="chart-box">
+            <h3>Top 5 Produk Paling Laris</h3>
+            <canvas id="topSalesChart" width="400" height="300"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Periode Penjualan</h3>
+            <div class="period-selector">
+              <button onclick="loadSalesChart('week')" class="period-btn">
+                Minggu Ini
+              </button>
+              <button onclick="loadSalesChart('month')" class="period-btn">
+                Bulan Ini
+              </button>
+              <button onclick="loadSalesChart('all')" class="period-btn">
+                Semua
+              </button>
+            </div>
+            <canvas id="salesTimelineChart" width="400" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Grafik -->
+      <div class="card">
+        <h2>📊 Grafik Inventory</h2>
+        <div class="charts-container">
+          <div class="chart-box">
+            <h3>Top 5 Produk dengan Stok Terbanyak</h3>
+            <canvas id="topStockChart" width="400" height="300"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Distribusi Stok</h3>
+            <canvas id="distributionChart" width="400" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
       <!-- Form Tambah Barang -->
       <div class="card">
         <h2>Tambah Barang</h2>
@@ -63,11 +107,13 @@
             type="text"
             id="name"
             placeholder="Nama Barang (contoh: MEJA LACK)"
+            autocomplete="off"
           />
           <input
             type="text"
             id="code"
             placeholder="Kode Barang (contoh: 123.456.78)"
+            autocomplete="off"
           />
           <button onclick="addProduct()" class="btn-primary">
             ➕ Tambah Barang
