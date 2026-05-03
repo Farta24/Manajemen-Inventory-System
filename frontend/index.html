@@ -10,154 +10,85 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   </head>
   <body>
-    <div class="container">
-      <!-- Header -->
-      <div
-        class="header"
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        "
-      >
-        <div>
-          <h1>📦 Manajemen Inventory System</h1>
+    <div class="app-container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <h3>📦 IKEA</h3>
+          <p>Inventory System</p>
         </div>
-        <div id="userInfo" class="user-info"></div>
-      </div>
-      <!-- Dashboard Statistik -->
-      <div class="dashboard">
-        <div class="stat-card">
-          <div class="stat-icon">📦</div>
-          <div class="stat-info">
-            <h3>Total Produk</h3>
-            <p id="totalProducts">0</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📊</div>
-          <div class="stat-info">
-            <h3>Total Stok</h3>
-            <p id="totalStock">0</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">⚠️</div>
-          <div class="stat-info">
-            <h3>Stok Menipis</h3>
-            <p id="lowStockCount">0</p>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">🏆</div>
-          <div class="stat-info">
-            <h3>Stok Terbanyak</h3>
-            <p id="highestStock">-</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grafik Penjualan -->
-      <div class="card">
-        <h2>📈 Grafik Penjualan (Stok Keluar)</h2>
-        <div class="charts-container">
-          <div class="chart-box">
-            <h3>Top 5 Produk Paling Laris</h3>
-            <canvas id="topSalesChart" width="400" height="300"></canvas>
-          </div>
-          <div class="chart-box">
-            <h3>Periode Penjualan</h3>
-            <div class="period-selector">
-              <button onclick="loadSalesChart('week')" class="period-btn">
-                Minggu Ini
-              </button>
-              <button onclick="loadSalesChart('month')" class="period-btn">
-                Bulan Ini
-              </button>
-              <button onclick="loadSalesChart('all')" class="period-btn">
-                Semua
-              </button>
-            </div>
-            <canvas id="salesTimelineChart" width="400" height="300"></canvas>
-          </div>
-        </div>
+        <ul class="sidebar-menu">
+          <li>
+            <a
+              href="#"
+              onclick="showPage('dashboard')"
+              class="active"
+              id="menu-dashboard"
+            >
+              <span class="icon">🏠</span>
+              <span class="text">Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showPage('inventory')" id="menu-inventory">
+              <span class="icon">📦</span>
+              <span class="text">Inventory</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" onclick="showPage('sales')" id="menu-sales">
+              <span class="icon">📈</span>
+              <span class="text">Penjualan</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="showPage('transactions')"
+              id="menu-transactions"
+            >
+              <span class="icon">📋</span>
+              <span class="text">Transaksi</span>
+            </a>
+          </li>
+          <li
+            style="
+              margin-top: auto;
+              border-top: 1px solid #334155;
+              margin-top: 20px;
+            "
+          >
+            <a href="#" onclick="logout()">
+              <span class="icon">🚪</span>
+              <span class="text">Logout</span>
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <!-- Dashboard Grafik -->
-      <div class="card">
-        <h2>📊 Grafik Inventory</h2>
-        <div class="charts-container">
-          <div class="chart-box">
-            <h3>Top 5 Produk dengan Stok Terbanyak</h3>
-            <canvas id="topStockChart" width="400" height="300"></canvas>
-          </div>
-          <div class="chart-box">
-            <h3>Distribusi Stok</h3>
-            <canvas id="distributionChart" width="400" height="300"></canvas>
-          </div>
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Header -->
+        <div
+          class="header"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h1 id="pageTitle">Dashboard</h1>
+          <div id="userInfo" class="user-info"></div>
         </div>
-      </div>
 
-      <!-- Form Tambah Barang -->
-      <div class="card">
-        <h2>Tambah Barang</h2>
-
-        <div class="form-group">
-          <input
-            type="text"
-            id="name"
-            placeholder="Nama Barang (contoh: MEJA LACK)"
-            autocomplete="off"
-          />
-          <input
-            type="text"
-            id="code"
-            placeholder="Kode Barang (contoh: 123.456.78)"
-            autocomplete="off"
-          />
-          <button onclick="addProduct()" class="btn-primary">
-            ➕ Tambah Barang
-          </button>
-        </div>
-      </div>
-
-      <!-- Daftar Barang dalam bentuk Tabel -->
-      <div class="card">
-        <h2>Daftar Barang</h2>
-        <div class="search-container">
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="🔍 Cari barang berdasarkan nama atau kode SKU..."
-            autocomplete="off"
-          />
-          <button onclick="clearSearch()" class="btn-clear">✖ Bersihkan</button>
-          <div class="search-info" id="searchInfo"></div>
-        </div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Kode Barang</th>
-                <th>Nama Barang</th>
-                <th>Stok</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="productList">
-              <tr>
-                <td colspan="5" style="text-align: center">Memuat data...</td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Konten Dinamis -->
+        <div id="pageContent">
+          <!-- Dashboard akan dimuat di sini -->
         </div>
       </div>
     </div>
 
-    <script src="script.js"></script>
-
-    <!-- Modal Edit Barang -->
+    <!-- Modal Edit Barang (tetap) -->
     <div id="editModal" class="modal">
       <div class="modal-content">
         <div class="modal-header">
@@ -186,5 +117,6 @@
         </div>
       </div>
     </div>
+    <script src="script.js"></script>
   </body>
 </html>
